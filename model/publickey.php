@@ -44,6 +44,8 @@ class PublicKey extends Record {
 			$minbits = 384;
 		} elseif(preg_match('|^(ssh-ed25519) ([A-Za-z0-9+/]+={0,2})(?: (.*))?$|', $key, $matches)) {
 			$minbits = 256;
+		} elseif(preg_match('|^(ssh-mldsa44-ed25519) ([A-Za-z0-9+/]+={0,2})(?: (.*))?$|', $key, $matches)) {
+			$minbits = 256;
 		} else {
 			throw new InvalidArgumentException("Public key doesn't look valid");
 		}
@@ -81,7 +83,7 @@ class PublicKey extends Record {
 		fclose($file);
 		exec('/usr/bin/ssh-keygen -lf '.escapeshellarg($filename).' 2>/dev/null', $output);
 		unlink($filename);
-		if(count($output) == 1 && preg_match('|^([0-9]+) .* \(([A-Z0-9]+)\)$|', $output[0], $matches)) {
+		if(count($output) == 1 && preg_match('|^([0-9]+) .* \(([A-Z0-9-]+)\)$|', $output[0], $matches)) {
 			$this->keysize = intval($matches[1]);
 			return $matches[2];
 		} else {
